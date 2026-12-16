@@ -1,0 +1,56 @@
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 30px;
+    background: linear-gradient(to right, #2e7d32, #9e9d24);
+    color: white;
+    font-family: Arial, sans-serif;
+  }
+  
+  .logo {
+    margin: 0;
+    font-size: 22px;
+    font-weight: bold;
+  }
+  
+  .navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  
+  .navbar-right a {
+    text-decoration: none;
+    color: white;
+    font-size: 15px;
+  }
+  
+  .navbar-right a:hover {
+    text-decoration: underline;
+  }
+  .navbar-right .logout-btn {
+    background: #f44336;      
+    color: #fff;
+    padding: 6px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-block;       
+    line-height: 1;           
+    appearance: none;
+  }
+  
+  .navbar-right .logout-btn:hover {
+    background: #8f2828;
+  }
+  
+  .navbar-right .logout-btn:hover,
+  .navbar-right .logout-btn:focus {
+    text-decoration: none;
+  }
+  .logout-btn{
+    position: relative;
+    top: -3px;
+  }
+  
