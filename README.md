@@ -1,26 +1,45 @@
 # Event Hive
 
-Event Hive is a full-stack event management app. Attendees can browse events, organizers can create and manage listings, and administrators can approve or reject organizer requests.
+**[Open the live website](https://event-hive-deba2607.onrender.com/)** · [Create an account](https://event-hive-deba2607.onrender.com/signup) · [Run locally](#run-locally) · [Deploy your own instance](#deploy-your-own-instance)
 
-Built with React 19, Vite, ASP.NET Core 11, Entity Framework Core and JWT authentication. Local development uses SQLite.
+Event Hive is a full-stack event management app. Attendees can find events by title or category, organizers can publish and update listings, and administrators decide who can publish.
 
-## Deploy on Render with Neon
+> [!NOTE]
+> The live site runs on Render’s free tier. After a period of inactivity, the first visit may take about a minute to load.
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/DEBA2607/Event-Hive-)
+## Explore the app
 
-1. Create an empty PostgreSQL database in [Neon](https://console.neon.tech/). Choose Singapore if available to match the Render region. Open **Connect**, select the pooled connection and copy the PostgreSQL URL without the surrounding shell command.
-2. Click **Deploy to Render** above. Sign in and connect the GitHub repository. Confirm the web service is on the **Free** plan. Rename the service if the suggested name is unavailable.
-3. Paste the Neon URL into `DATABASE_URL` in Render. Set `SeedAdminPassword` to a unique password of at least 12 characters. Render generates the JWT signing key. Never commit these values.
-4. Deploy and wait for the service to show **Live**. Open the assigned HTTPS URL. Check `/healthz` and sign in as `admin@eventhive.com` with the password you chose. After confirming access, remove `SeedAdminPassword` from the Render environment. Changing it does not reset an existing admin.
-5. Register a test organizer, approve it as admin, and create an event. The online database starts empty and is independent of your local accounts and events.
+Choose **Attendee** when you [sign up](https://event-hive-deba2607.onrender.com/signup) to start browsing immediately. Organizer accounts require administrator approval before sign-in.
 
-The Docker image serves the React build and the API from one origin. Changes to the connected main branch trigger deployments. Free services can take time to wake after inactivity. The app initializes a fresh schema on first startup. Plan database migrations before changing an existing schema.
+| Role | What you can do |
+| --- | --- |
+| Attendee | Search by title or category, read event descriptions, and check ticket prices. |
+| Organizer | Create, edit, and delete listings with an image, category, description, and ticket price. |
+| Administrator | Review pending organizer applications and approve or reject each request. |
+
+## Architecture
+
+The [React frontend](./reactapp/src) sends requests to `/api`. During development, Vite forwards those requests to the [ASP.NET Core API](./dotnetapp/Controllers). On Render, one Docker container serves both the React build and the API.
+
+| Layer | Technologies |
+| --- | --- |
+| Web interface | React 19, React Router, Bootstrap, Vite |
+| API and authentication | ASP.NET Core 11, ASP.NET Core Identity, JWT |
+| Data | Entity Framework Core 11, SQLite locally, PostgreSQL on Neon in production |
+| Deployment | [Dockerfile](./Dockerfile) and [Render Blueprint](./render.yaml) |
 
 ## Run locally
 
-Install the .NET 11 SDK and Node.js 26 with npm. Open two PowerShell terminals at the repository root.
+Install Git, the .NET 11 SDK, Node.js 26 with npm, and PowerShell 7 on Windows. Clone the repository, then open two PowerShell terminals in the cloned folder.
 
-### API
+```powershell
+git clone https://github.com/DEBA2607/Event-Hive-.git
+cd Event-Hive-
+```
+
+### 1. Start the API
+
+In the first terminal, choose a local administrator password when prompted.
 
 ```powershell
 cd dotnetapp
@@ -29,11 +48,11 @@ $env:SeedAdminPassword = Read-Host "Choose an admin password of at least 8 chara
 dotnet run --no-launch-profile --urls http://127.0.0.1:5080
 ```
 
-Use PowerShell 7 for the masked prompt. The first run creates a local database. Sign in as `admin@eventhive.com` using the password you chose. You can omit the password prompt on later runs. Changing the variable does not reset an existing account.
+The first run creates a SQLite database. Sign in locally as `admin@eventhive.com` with the password you chose. You can skip the password prompt on later runs. Changing the variable does not reset an existing password.
 
-The [API documentation](http://127.0.0.1:5080/swagger) is available in development. Restarting the development API invalidates previous sign-in tokens.
+### 2. Start the frontend
 
-### Web app
+In the second terminal, run these commands from the repository root.
 
 ```powershell
 cd reactapp
@@ -41,10 +60,28 @@ npm.cmd ci
 npm.cmd start
 ```
 
-Open [Event Hive](http://127.0.0.1:8081). Vite forwards API requests to port 5080. Register as an attendee for immediate access or as an organizer to request approval.
+Open the [local website](http://127.0.0.1:8081/) or browse the [Swagger API documentation](http://127.0.0.1:5080/swagger). If you restart the development API, sign in again to refresh your session.
 
-### Build
+### Verify the build
 
-Run `dotnet build` in `dotnetapp` and `npm.cmd run build` in `reactapp`.
+From the repository root, run `dotnet build dotnetapp` and `npm.cmd --prefix reactapp run build`.
 
-Keep credentials and local databases out of Git. For a non-development environment, configure the connection string and JWT issuer, audience and signing key through a secret store or environment variables.
+## Deploy your own instance
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/DEBA2607/Event-Hive-)
+
+1. Create an empty PostgreSQL database in [Neon](https://console.neon.tech/). Choose Singapore if available to match the Blueprint region. Under **Connect**, copy the pooled PostgreSQL URL without the surrounding shell command.
+2. Select **Deploy to Render** above. Review the service name and confirm the **Free** plan. To deploy your own fork, connect that repository in Render instead.
+3. Configure the variables below in Render and apply the Blueprint.
+4. Once the service is **Live**, open its URL and check that `/healthz` returns `{"status":"ok"}`. Sign in as `admin@eventhive.com` with the password you set, then remove `SeedAdminPassword` from Render.
+5. Register an organizer, approve the account as an administrator, and publish a test event. Confirm that an attendee can find it.
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Pooled PostgreSQL connection URL from Neon. |
+| `SeedAdminPassword` | Unique password of at least 12 characters for the first administrator. |
+| `JWT__Key` | Signing key generated automatically by the Render Blueprint. |
+
+Keep secrets out of Git. The hosted database starts empty and stays separate from local accounts and events. The app creates tables on first startup. Plan migrations before changing an existing schema.
+
+Render automatically deploys new commits to the connected `main` branch.
