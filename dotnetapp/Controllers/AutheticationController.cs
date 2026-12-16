@@ -52,7 +52,7 @@ public class AuthenticationController : ControllerBase
         {
             await _errorLogService.LogErrorAsync(ex, "AuthenticationController", "Login");
             return StatusCode(StatusCodes.Status500InternalServerError,
-                new { message = ex.Message });
+                new { message = "The request could not be completed." });
         }
 
         
@@ -85,7 +85,7 @@ public class AuthenticationController : ControllerBase
         {
             await _errorLogService.LogErrorAsync(ex, "AuthenticationController", "Register");
             return StatusCode(StatusCodes.Status500InternalServerError,
-                new { message = ex.Message });
+                new { message = "The request could not be completed." });
         }
 
 

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: event-hive-deba2607
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT__Key
+        generateValue: true
+      - key: SeedAdminPassword
+        sync: false

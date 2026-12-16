@@ -32,7 +32,7 @@ private readonly ErrorLogService _errorLogService;
             catch (Exception ex)
             {
                 await _errorLogService.LogErrorAsync(ex, "EventController", "GetAllEvents");
-                return StatusCode(500, new { message = ex.Message });
+                return StatusCode(500, new { message = "The request could not be completed." });
 
             }
         }
@@ -56,7 +56,7 @@ private readonly ErrorLogService _errorLogService;
             {
                 await _errorLogService.LogErrorAsync(ex, "EventController", "GetEventById");
 
-               return StatusCode(500, new { message = ex.Message });
+               return StatusCode(500, new { message = "The request could not be completed." });
 
     }
 
@@ -84,7 +84,7 @@ private readonly ErrorLogService _errorLogService;
         catch (Exception ex)
             {
                  await _errorLogService.LogErrorAsync(ex, "EventController", "AddEvent");
-                return StatusCode(500, new { message = ex.Message });
+                return StatusCode(500, new { message = "The request could not be completed." });
 
             }
 
@@ -113,7 +113,7 @@ private readonly ErrorLogService _errorLogService;
 
             {
                  await _errorLogService.LogErrorAsync(ex, "EventController", "UpdateEvent");
-                return StatusCode(500, new { message = ex.Message });
+                return StatusCode(500, new { message = "The request could not be completed." });
             }
 
     }
@@ -139,7 +139,7 @@ private readonly ErrorLogService _errorLogService;
             {
                 await _errorLogService.LogErrorAsync(ex, "EventController", "DeleteEvent");
 
-                return StatusCode(500, new { message = ex.Message });
+                return StatusCode(500, new { message = "The request could not be completed." });
 
             }
 

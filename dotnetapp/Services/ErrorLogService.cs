@@ -18,7 +18,7 @@ public class ErrorLogService
             StackTrace = ex.StackTrace,
             ControllerName = controller,
             ActionName = action,
-            LoggedAt = DateTime.Now
+            LoggedAt = DateTime.UtcNow
         };
 
         _context.ErrorLogs.Add(log);
