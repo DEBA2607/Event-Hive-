@@ -4,6 +4,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "./OrganizerNavbar.css"
 
 const OrganizerNavbar = () => {
+  const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const[name,setName] = useState("");
@@ -32,15 +33,18 @@ const OrganizerNavbar = () => {
       {/* NAVBAR */}
       <div className="navbar bg-success text-white px-4 d-flex justify-content-between align-items-center">
         <h4 className="mb-0">EventHive</h4>
-        <div className="d-flex align-items-center gap-3">
+        <div className="organizer-links d-flex align-items-center gap-3">
           <span>{name} / {role}</span>
           <a href="/home/organizer" className="text-white text-decoration-none">
             Home
           </a>
            
-          <div className="dropdown">
-          <span className="dropdown-title">Event </span>
-            <div className="dropdown-menu">
+          <div className="dropdown" onBlur={e => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setMenuOpen(false);
+          }} onKeyDown={e => { if (e.key === "Escape") setMenuOpen(false); }}>
+            <button type="button" className="dropdown-title" aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(open => !open)}>Event ▾</button>
+            <div className={menuOpen ? "dropdown-menu show" : "dropdown-menu"}>
               <a className='text-black' href='/eventForm/addevents'>Create Event</a> 
               <a className='text-black' href='/eventdetails'>Manage Events</a>
             </div>
@@ -99,4 +103,3 @@ const OrganizerNavbar = () => {
 };
 
 export default OrganizerNavbar;
- 

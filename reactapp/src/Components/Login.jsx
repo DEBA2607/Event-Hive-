@@ -62,9 +62,7 @@ export default function Login() {
           autoClose: 2500,
         });
 
-        setTimeout(() => {
-          navigate("/waiting-approval", { state: { email: values.email } });
-        }, 1200);
+
         return;
       }
 
@@ -79,7 +77,7 @@ export default function Login() {
       setTimeout(() => {
         if (role === "Organizer") navigate("/home/organizer");
         else if (role === "Attendee") navigate("/home/attendee");
-        else if (role === "Admin") navigate("admin");
+        else if (role === "Admin") navigate("/admin");
         else navigate("/");
       }, 1000);
     } catch (error) {
@@ -108,12 +106,17 @@ export default function Login() {
 
 
       setModalType("error");
-      setModalMessage("Invalid Email or Password");
+      setModalMessage(!status ? "Cannot reach Event Hive. Check your connection and try again."
+        : status >= 500 ? "Event Hive is temporarily unavailable. Please try again."
+        : "Invalid Email or Password");
       setShowModal(true);
     }
   };
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("session") === "expired") {
+      toast.info("Your session expired. Please sign in again.", { toastId: "expired" });
+    }
   }, []);
 
   return (

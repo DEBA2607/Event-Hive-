@@ -77,7 +77,7 @@ const App = () => {
         />
 
         <Route
-          path='/eventForm/editForm'
+          path='/eventForm/editForm/:id?'
           element={
             <PrivateRoute allowedRole="organizer">
               <EventForm mode="edit" />

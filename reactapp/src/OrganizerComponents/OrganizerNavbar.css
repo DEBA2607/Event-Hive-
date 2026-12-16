@@ -76,8 +76,20 @@
   z-index: 1100;
 }
 
-.dropdown:hover .dropdown-menu {
-  display: block;
+.organizer-links {
+  flex-wrap: wrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.organizer-links .dropdown-title {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 0;
+}
+@media (max-width: 520px) {
+  .organizer-links > span { flex-basis: 100%; }
+  .organizer-links .dropdown-menu { left: -50px; right: auto; }
 }
 
 .dropdown-menu a{

@@ -194,9 +194,7 @@ const ViewEvent = () => {
                                     type="button"
                                     className="btn btn-sm btn-outline-info"
                                     onClick={() =>
-                                      navigate("/eventForm/editForm", {
-                                        state: { id },
-                                      })
+                                      navigate("/eventForm/editForm/" + id)
                                     }
                                   >
                                     EDIT

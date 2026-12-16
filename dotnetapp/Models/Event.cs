@@ -13,6 +13,7 @@ namespace dotnetapp.Models
 
         public string Category { get; set; } = string.Empty;
 
+        [Range(typeof(decimal), "0", "9999999999999999.99", ParseLimitsInInvariantCulture = true)]
         [Column(TypeName = "decimal(18,2)")]
         public decimal TicketPrice { get; set; }
 

@@ -110,4 +110,8 @@
     color: #666;
     font-size: 14px;
   }
-  
+
+@media (max-width: 520px) {
+  .home-wrapper .action-section { width: 92%; padding: 22px 12px; }
+  .action-section .btn-group { flex-direction: column; width: 100%; }
+}

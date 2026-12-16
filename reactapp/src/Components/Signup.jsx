@@ -20,18 +20,21 @@ export default function Signup() {
     confirmPassword: false,
     role: false,
   });
+  const [saving, setSaving] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
   const mobileRegex = /^[6-9]\d{9}$/;
   const strongPasswordRegex =
-    /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{8,}$/;
+    /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
   const errors = {
     Username: !values.Username
       ? "User Name is required"
       : values.Username.trim().length < 3
         ? "User name must be at least 3 characters"
-        : "",
+        : !/^[a-zA-Z0-9@._+\-]{3,30}$/.test(values.Username)
+          ? "Use 3–30 letters, digits or @ . _ + - without spaces"
+          : "",
     email: !values.email
       ? "Email is required"
       : !emailRegex.test(values.email)
@@ -70,7 +73,8 @@ export default function Signup() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitted(true);
-    if (!isFormValid) return;
+    if (!isFormValid || saving) return;
+    setSaving(true);
     try {
       const payload = {
         Username: values.Username,
@@ -85,7 +89,7 @@ export default function Signup() {
         navigate("/");
       }, 3000);
     } catch (error) {
-      console.error(error);
+      setSaving(false);
       alert(
         error.response?.data?.message ||
         "Signup failed. Please try again."
@@ -129,7 +133,7 @@ export default function Signup() {
                       ? "is-valid"
                       : ""
                     }`}
-                  placeholder="Enter your full name"
+                  placeholder="Choose a username without spaces"
                   value={values.Username}
                   onChange={handleChange}
                   onBlur={handleBlur}
@@ -240,7 +244,7 @@ export default function Signup() {
                 <div className="invalid-feedback">{errors.role}</div>
               </div>
               <button
-                type="submit"
+                type="submit" disabled={saving}
                 className="btn w-100 text-white fw-semibold"
                 style={{
                   borderRadius: "10px",
@@ -264,7 +268,7 @@ export default function Signup() {
         
       </div>
       {showSuccessModal && (
-          <div className="modal fade show d-block" modal-backdrop-custom>
+          <div className="modal fade show d-block modal-backdrop-custom">
             <div className="modal-dialog modal-dialog-centered">
               <div className="modal-content text-center p-4">
                 <div className="modal-body">
@@ -286,39 +290,3 @@ export default function Signup() {
     </>
   );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
