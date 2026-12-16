@@ -1,16 +1,17 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import api from "../apiConfig";
 import "./Signup.css";
 export default function Signup() {
   const navigate = useNavigate();
+  const { state } = useLocation();
   const [values, setValues] = useState({
     Username: "",
     email: "",
     mobile: "",
     password: "",
     confirmPassword: "",
-    role: "",
+    role: state?.allowedRole === "organizer" ? "Organizer" : state?.allowedRole === "attendee" ? "Attendee" : "",
   });
   const [touched, setTouched] = useState({
     Username: false,
@@ -86,7 +87,7 @@ export default function Signup() {
       await api.post("/api/register", payload);
       setShowSuccessModal(true);
       setTimeout(() => {
-        navigate("/");
+        navigate("/login", { state, replace: true });
       }, 3000);
     } catch (error) {
       setSaving(false);
@@ -113,6 +114,7 @@ export default function Signup() {
             style={{ width: "450px", borderRadius: "18px",boxShadow:"0 4px 12px rgba(90, 86, 214, 0.75)" }}
           >
             <div className="text-center mb-4">
+              <Link className="d-inline-block mb-2" to="/">← Back to home</Link>
               <h3 className="fw-bold" style={{ color: "#5a56d6" }}>
                 Create Your Account
               </h3>
@@ -256,9 +258,9 @@ export default function Signup() {
             </form>
             <p className="text-center mt-3">
               Already have an account?{" "}
-              <a href="/" className="fw-semibold">
+              <Link to="/login" state={state} className="fw-semibold">
                 Sign In
-              </a>
+              </Link>
             </p>
           </div>
         </div>

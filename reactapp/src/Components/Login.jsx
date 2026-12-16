@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import api from "../apiConfig";
-import { useNavigate } from "react-router-dom";
+import { homeFor } from "../session";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./Login.css";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -15,6 +16,7 @@ export default function Login() {
   const [modalType, setModalType] = useState("");
   const [modalMessage, setModalMessage] = useState("");
   const navigate = useNavigate();
+  const { state } = useLocation();
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
   const errors = {
@@ -74,12 +76,9 @@ export default function Login() {
       setModalMessage("Login successful! Redirecting...");
       setShowModal(true);
 
-      setTimeout(() => {
-        if (role === "Organizer") navigate("/home/organizer");
-        else if (role === "Attendee") navigate("/home/attendee");
-        else if (role === "Admin") navigate("/admin");
-        else navigate("/");
-      }, 1000);
+      const resume = state?.allowedRole === role.toLowerCase() &&
+        /^\/(?![\/\\])/.test(state.from);
+      navigate(resume ? state.from : homeFor(role), { replace: true });
     } catch (error) {
       const status = error?.response?.status;
       const message = (error?.response?.data?.message || "").toLowerCase();
@@ -92,14 +91,11 @@ export default function Login() {
         message.includes("approval");
 
       if (isPending) {
-        // Show toast and redirect to waiting page (carry the email for polling)
         toast.info("Your organizer account is pending admin approval.", {
           position: "top-center",
           autoClose: 2500,
         });
-        setTimeout(() => {
-          navigate("/", { state: { email: values.email } });
-        }, 1200);
+
         return;
       }
 
@@ -144,6 +140,7 @@ export default function Login() {
                 background: "linear-gradient(135deg,#4caf50 0%,#8bc34a 45%,#ffc107 100%)",
               }}
             >
+              <Link to="/" className="text-white mb-3">← Back to home</Link>
               <h2 className="fw-bold">EventHive</h2>
               <p style={{ maxWidth: "35ch", opacity: 0.95 }}>
                 Discover and join amazing events happening around you. From
@@ -156,6 +153,7 @@ export default function Login() {
               <h3 className="text-center mb-4 fw-bold" style={{ color: "#5c8c3c" }}>
                 Welcome Back
               </h3>
+              {state?.allowedRole && <p className="text-center">Sign in as {state.allowedRole === "organizer" ? "an approved organizer" : "an " + state.allowedRole} to continue.</p>}
               <form noValidate onSubmit={handleSubmit}>
 
                 <div className="mb-3">
@@ -199,7 +197,7 @@ export default function Login() {
                 </button>
               </form>
               <p className="mt-3 text-center" style={{ fontSize: ".9rem" }}>
-                New to EventHive? <a href="/signup">Create an account</a>
+                New to EventHive? <Link to="/signup" state={state}>Create an account</Link>
               </p>
             </div>
           </div>

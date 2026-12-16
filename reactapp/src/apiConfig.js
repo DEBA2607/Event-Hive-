@@ -15,7 +15,7 @@ api.interceptors.response.use(response => response, error => {
       request?.headers?.Authorization === "Bearer " + token &&
       !["/api/login", "/api/register"].includes(request.url)) {
     for (const key of ["token", "role", "userName"]) localStorage.removeItem(key);
-    window.location.replace("/?session=expired");
+    window.location.replace("/login?session=expired");
   }
   return Promise.reject(error);
 });

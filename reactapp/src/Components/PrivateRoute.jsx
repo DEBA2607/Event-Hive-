@@ -1,24 +1,11 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
+import { homeFor, sessionRole } from "../session";
 
-const PrivateRoute = ({ children, allowedRole }) => {
-  const token = localStorage.getItem("token");
-  const role = localStorage.getItem("role");
-
-  // ✅ Not logged in
-  if (!token || !role) {
-    return <Navigate to="/" replace />;
+export default function PrivateRoute({ children, allowedRole }) {
+  const location = useLocation();
+  const role = sessionRole();
+  if (!role) {
+    return <Navigate to="/login" replace state={{ from: location.pathname, allowedRole }} />;
   }
-
-  // ✅ Normalize role for comparison
-  const userRole = role.trim().toLowerCase();
-  const neededRole = allowedRole ? allowedRole.trim().toLowerCase() : null;
-
-  // ✅ Role mismatch
-  if (neededRole && userRole !== neededRole) {
-    return <Navigate to="/" replace />;
-  }
-
-  return children;
-};
-
-export default PrivateRoute;
+  return role === allowedRole ? children : <Navigate to={homeFor(role)} replace />;
+}
